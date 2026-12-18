@@ -1,0 +1,249 @@
+/* ─── Buttons ──────────────────────────────────────────────────────────────── */
+
+.ui-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-3);
+  height: 30px;
+  padding: 0 var(--s-5);
+  border-radius: var(--r-sm);
+  font-size: var(--fs-base);
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background-color var(--t-fast) var(--ease-out),
+    border-color var(--t-fast) var(--ease-out),
+    color var(--t-fast) var(--ease-out);
+  border: 1px solid transparent;
+}
+.ui-btn--sm {
+  height: 26px;
+  padding: 0 var(--s-4);
+  font-size: var(--fs-sm);
+}
+.ui-btn:disabled {
+  opacity: 0.45;
+}
+
+.ui-btn--primary {
+  background: var(--c-amber);
+  color: var(--c-on-amber);
+  font-weight: 600;
+}
+.ui-btn--primary:not(:disabled):hover {
+  background: var(--c-amber-hover);
+}
+.ui-btn--primary:not(:disabled):active {
+  background: var(--c-amber-press);
+}
+
+.ui-btn--secondary {
+  background: var(--c-raised);
+  border-color: var(--c-line-strong);
+  color: var(--c-text);
+}
+.ui-btn--secondary:not(:disabled):hover {
+  background: var(--c-overlay);
+}
+
+.ui-btn--ghost {
+  color: var(--c-text-2);
+}
+.ui-btn--ghost:not(:disabled):hover {
+  background: var(--c-hover);
+  color: var(--c-text);
+}
+
+.ui-btn--danger {
+  color: var(--c-red);
+  border-color: color-mix(in srgb, var(--c-red) 40%, transparent);
+}
+.ui-btn--danger:not(:disabled):hover {
+  background: var(--c-red-soft);
+}
+
+.ui-btn .ui-kbd {
+  margin-left: var(--s-2);
+  opacity: 0.7;
+}
+.ui-btn--primary .ui-kbd {
+  background: var(--c-on-amber-soft);
+  border-color: var(--c-on-amber-line);
+  color: inherit;
+}
+
+.ui-btn.is-loading .ui-btn__label {
+  opacity: 0.7;
+}
+
+/* ─── Icon buttons ─────────────────────────────────────────────────────────── */
+
+.ui-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--r-sm);
+  color: var(--c-text-2);
+  transition:
+    background-color var(--t-fast) var(--ease-out),
+    color var(--t-fast) var(--ease-out);
+}
+.ui-icon-btn--sm {
+  width: 26px;
+  height: 26px;
+}
+.ui-icon-btn:not(:disabled):hover {
+  background: var(--c-hover);
+  color: var(--c-text);
+}
+.ui-icon-btn:not(:disabled):active {
+  background: var(--c-press);
+}
+.ui-icon-btn.is-active {
+  color: var(--c-text);
+  background: var(--c-press);
+}
+.ui-icon-btn:disabled {
+  opacity: 0.35;
+}
+
+/* ─── Kbd ──────────────────────────────────────────────────────────────────── */
+
+.ui-kbd {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--r-xs);
+  border: 1px solid var(--c-line-strong);
+  background: var(--c-surface);
+  color: var(--c-text-2);
+  font-family: var(--font-ui);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1;
+}
+
+/* ─── Segmented ────────────────────────────────────────────────────────────── */
+
+.ui-seg {
+  display: inline-flex;
+  padding: 2px;
+  gap: 2px;
+  border-radius: var(--r-sm);
+  background: var(--c-bg);
+  border: 1px solid var(--c-line-strong);
+}
+.ui-seg__item {
+  height: 24px;
+  padding: 0 var(--s-4);
+  border-radius: var(--r-xs);
+  color: var(--c-text-2);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition:
+    background-color var(--t-fast) var(--ease-out),
+    color var(--t-fast) var(--ease-out);
+}
+.ui-seg--md .ui-seg__item {
+  height: 26px;
+  font-size: var(--fs-base);
+}
+.ui-seg__item:hover {
+  color: var(--c-text);
+}
+.ui-seg__item.is-selected {
+  background: var(--c-overlay);
+  color: var(--c-text);
+  box-shadow: inset 0 0 0 1px var(--c-line-strong);
+}
+[data-theme="light"] .ui-seg__item.is-selected {
+  background: var(--c-raised);
+  box-shadow: var(--shadow-hairline), inset 0 0 0 1px var(--c-line);
+}
+
+/* ─── Chips ────────────────────────────────────────────────────────────────── */
+
+.ui-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: 18px;
+  padding: 0 6px;
+  border-radius: var(--r-xs);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--c-text-2);
+  background: var(--c-hover);
+  border: 1px solid var(--c-line);
+}
+.ui-chip--amber {
+  color: var(--c-amber-text);
+  background: var(--c-amber-soft);
+  border-color: transparent;
+}
+.ui-chip--teal {
+  color: var(--c-teal);
+  background: var(--c-teal-soft);
+  border-color: transparent;
+}
+.ui-chip--red {
+  color: var(--c-red);
+  background: var(--c-red-soft);
+  border-color: transparent;
+}
+.ui-chip--blue {
+  color: var(--c-blue);
+  background: var(--c-blue-soft);
+  border-color: transparent;
+}
+
+/* ─── Telltale ─────────────────────────────────────────────────────────────── */
+
+.ui-telltale {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.ui-telltale--off {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--c-text-3);
+}
+.ui-telltale--amber {
+  background: var(--c-amber);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--c-amber) 60%, transparent);
+}
+.ui-telltale--teal {
+  background: var(--c-teal);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--c-teal) 50%, transparent);
+}
+.ui-telltale--red {
+  background: var(--c-red);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--c-red) 55%, transparent);
+}
+.ui-telltale--blue {
+  background: var(--c-blue);
+}
+[data-theme="light"] .ui-telltale {
+  box-shadow: none;
+}
+.ui-telltale.is-pulsing {
+  animation: ui-pulse 1.6s var(--ease-out) infinite;
+}
+@keyframes ui-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-telltale.is-pulsing {
+    animation: none;
+  }
+}

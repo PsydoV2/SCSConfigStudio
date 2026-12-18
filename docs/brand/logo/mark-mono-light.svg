@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="752" height="752" viewBox="136 136 752 752">
+  <title>SCS Config Studio</title>
+  <!-- Single-colour mark, no plate: #FFFFFF glyph for dark backgrounds. Same geometry as mark.svg;
+       unlit segments drawn at 40 % opacity of the same colour. -->
+  <g fill="#FFFFFF">
+    <path d="M208.9 775A350 350 0 0 1 163 626.7L250.8 620A262 262 0 0 0 285.1 731ZM162 596.2A350 350 0 0 1 198.1 445.2L277 484.1A262 262 0 0 0 250 597.1ZM212.8 418.4A350 350 0 0 1 320.7 306.9L368.8 380.6A262 262 0 0 0 288 464.1ZM347 291.3A350 350 0 0 1 496.7 250.3L500.6 338.2A262 262 0 0 0 388.5 368.9ZM527.3 250.3A350 350 0 0 1 677 291.3L635.5 368.9A262 262 0 0 0 523.4 338.2ZM703.3 306.9A350 350 0 0 1 811.2 418.4L736 464.1A262 262 0 0 0 655.2 380.6Z"/>
+    <path fill-opacity=".4" d="M825.9 445.2A350 350 0 0 1 862 596.2L774 597.1A262 262 0 0 0 747 484.1ZM861 626.7A350 350 0 0 1 815.1 775L738.9 731A262 262 0 0 0 773.2 620Z"/>
+    <path d="M522.6 619.3L798.6 453L790 437.2L501.4 580.7Z"/>
+    <path fill-rule="evenodd" d="M456 600a56 56 0 1 0 112 0a56 56 0 1 0 -112 0ZM494 600a18 18 0 1 0 36 0a18 18 0 1 0 -36 0Z"/>
+  </g>
+  <path d="M848.7 415.3L880.2 398" stroke="#FFFFFF" stroke-width="22" stroke-linecap="round"/>
+</svg>

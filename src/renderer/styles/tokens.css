@@ -1,0 +1,144 @@
+/* SCS Config Studio — design tokens ("Night Shift Cluster"). See DESIGN.md. */
+
+@import "@fontsource/barlow/latin-400.css";
+@import "@fontsource/barlow/latin-ext-400.css";
+@import "@fontsource/barlow/latin-500.css";
+@import "@fontsource/barlow/latin-ext-500.css";
+@import "@fontsource/barlow/latin-600.css";
+@import "@fontsource/barlow/latin-ext-600.css";
+@import "@fontsource/barlow-condensed/latin-500.css";
+@import "@fontsource/barlow-condensed/latin-ext-500.css";
+@import "@fontsource/barlow-condensed/latin-600.css";
+@import "@fontsource/barlow-condensed/latin-ext-600.css";
+@import "@fontsource/jetbrains-mono/latin-400.css";
+@import "@fontsource/jetbrains-mono/latin-ext-400.css";
+@import "@fontsource/jetbrains-mono/latin-500.css";
+@import "@fontsource/jetbrains-mono/latin-ext-500.css";
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --c-bg: #0c1013;
+  --c-surface: #12171b;
+  --c-raised: #181e23;
+  --c-overlay: #1f262c;
+  --c-line: #232b31;
+  --c-line-strong: #334049;
+
+  --c-text: #e6edf2;
+  --c-text-2: #9aa7b1;
+  --c-text-3: #808d97;
+  /* Off-state fill for controls (toggle track, unlit gauge segment): >= 3:1 on bg. */
+  --c-control-off: #5b6a75;
+
+  --c-amber: #ffb000;
+  --c-amber-text: #ffb000;
+  --c-amber-soft: rgba(255, 176, 0, 0.12);
+  --c-amber-hover: #ffc233;
+  --c-amber-press: #e09b00;
+  --c-on-amber: #1a1200;
+  --c-on-amber-soft: rgba(0, 0, 0, 0.12);
+  --c-on-amber-line: rgba(0, 0, 0, 0.18);
+  --c-on-danger: #ffffff;
+  --shadow-hairline: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --c-teal: #2bd4c4;
+  --c-teal-soft: rgba(43, 212, 196, 0.12);
+  --c-red: #ff5a4e;
+  --c-red-soft: rgba(255, 90, 78, 0.12);
+  --c-blue: #5ba8ff;
+  --c-blue-soft: rgba(91, 168, 255, 0.12);
+
+  --c-focus: var(--c-amber);
+  --c-hover: rgba(255, 255, 255, 0.035);
+  --c-press: rgba(255, 255, 255, 0.06);
+  --c-scrim: rgba(4, 6, 8, 0.6);
+
+  --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --c-bg: #eef1f3;
+  --c-surface: #f7f9fa;
+  --c-raised: #ffffff;
+  --c-overlay: #ffffff;
+  --c-line: #d9dfe3;
+  --c-line-strong: #b9c3ca;
+
+  --c-text: #11171b;
+  --c-text-2: #4e5b65;
+  --c-text-3: #5f6b74;
+  --c-control-off: #7a8892;
+
+  --c-amber: #ffb000;
+  --c-amber-text: #935800;
+  --c-amber-soft: rgba(255, 176, 0, 0.16);
+  --c-amber-hover: #ffc233;
+  --c-amber-press: #e09b00;
+  --c-on-amber: #1a1200;
+  --c-on-amber-soft: rgba(0, 0, 0, 0.12);
+  --c-on-amber-line: rgba(0, 0, 0, 0.18);
+  --c-on-danger: #ffffff;
+  --shadow-hairline: 0 1px 2px rgba(17, 23, 27, 0.12);
+  --c-teal: #00796e;
+  --c-teal-soft: rgba(0, 121, 110, 0.1);
+  --c-red: #c62f25;
+  --c-red-soft: rgba(198, 47, 37, 0.09);
+  --c-blue: #1c5fc4;
+  --c-blue-soft: rgba(28, 95, 196, 0.09);
+
+  --c-focus: var(--c-blue);
+  --c-hover: rgba(17, 23, 27, 0.04);
+  --c-press: rgba(17, 23, 27, 0.07);
+  --c-scrim: rgba(17, 23, 27, 0.32);
+
+  --shadow-float: 0 12px 32px rgba(17, 23, 27, 0.16), 0 0 0 1px rgba(17, 23, 27, 0.08);
+}
+
+:root {
+  --font-ui: "Barlow", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "Barlow", "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, ui-monospace, monospace;
+
+  --fs-xs: 11px;
+  --fs-sm: 12px;
+  --fs-base: 13px;
+  --fs-md: 13.5px;
+  --fs-lg: 15px;
+  --fs-xl: 18px;
+  --fs-readout: 22px;
+  --fs-mono: 11.5px;
+
+  --s-1: 2px;
+  --s-2: 4px;
+  --s-3: 6px;
+  --s-4: 8px;
+  --s-5: 12px;
+  --s-6: 16px;
+  --s-7: 20px;
+  --s-8: 24px;
+  --s-9: 32px;
+
+  --r-xs: 3px;
+  --r-sm: 5px;
+  --r-md: 8px;
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --t-fast: 90ms;
+  --t-med: 160ms;
+
+  --titlebar-h: 40px;
+  --status-h: 28px;
+  --rail-w: 208px;
+  --inspector-w: 340px;
+  --control-w: 264px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-fast: 0ms;
+    --t-med: 0ms;
+  }
+}

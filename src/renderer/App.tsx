@@ -1,186 +1,136 @@
-import { useState, useCallback, useEffect, useMemo } from "react";
-import { PARAMETERS, RECOMMENDED_VALUES } from "../constants/parameters";
-import { useConfig } from "./hooks/useConfig";
-import { useToast } from "./context/ToastContext";
-import { TitleBar } from "./components/layout/TitleBar";
-import { Sidebar } from "./components/layout/Sidebar";
-import { Toolbar } from "./components/layout/Toolbar";
-import { ActionBar } from "./components/layout/ActionBar";
-import { ConfigEmpty } from "./components/layout/ConfigEmpty";
-import { ParamControl } from "./components/params/ParamControl";
-import type { CategoryId, GameId } from "../shared/types";
+import { useEffect, useRef, useState } from "react";
+import { useStudio } from "./state/studio";
+import { SettingsList } from "./components/settings/SettingsList";
+import { Inspector } from "./components/inspector/Inspector";
+import { BannerStack } from "./components/feedback";
+import { TitleBar } from "./components/shell/TitleBar";
+import { SectionRail } from "./components/shell/SectionRail";
+import { Toolbar } from "./components/shell/Toolbar";
+import { StatusStrip } from "./components/shell/StatusStrip";
+import { SaveBar } from "./components/shell/SaveBar";
+import { CommandPalette } from "./components/shell/CommandPalette";
+import { ConfigMissing } from "./components/shell/ConfigMissing";
+import { LoadingSkeleton } from "./components/shell/LoadingSkeleton";
+import { Welcome } from "./components/shell/Welcome";
+import { useShortcuts } from "./components/shell/useShortcuts";
+import { useExternalChangeToast } from "./components/shell/useExternalChangeToast";
+import { useMediaQuery } from "./components/shell/hooks";
+
+/** Below this width the inspector floats over the list instead of taking a column. */
+const NARROW_QUERY = "(max-width: 1099.98px)";
+
+const FOCUSABLE =
+  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 export function App() {
-  const [activeGame, setActiveGame] = useState<GameId>("ets2");
-  const [activeCategory, setActiveCategory] = useState<CategoryId>("world");
-  const [searchQuery, setSearchQuery] = useState("");
+  const { state, current, isDirty, setUi } = useStudio();
+  const narrow = useMediaQuery(NARROW_QUERY);
+  const [welcomeDismissed, setWelcomeDismissed] = useState(false);
+  const { inspectorOpen, paletteOpen } = state.ui;
 
-  const { showToast } = useToast();
-  const config = useConfig(activeGame);
+  useShortcuts();
+  useExternalChangeToast();
 
-  function handleGameChange(game: GameId) {
-    setActiveGame(game);
-    setSearchQuery("");
-  }
-
-  function handleCategoryChange(cat: CategoryId) {
-    setActiveCategory(cat);
-    setSearchQuery("");
-  }
-
-  // Auto-load config when the active game changes and on initial mount.
-  // Only show a toast for errors — a successful load is the expected happy path.
-  // loadFromFile and showToast are stable (useCallback), safe to exclude from deps.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  // Auto-collapse the inspector when the window becomes narrow.
+  const wasNarrow = useRef(narrow);
   useEffect(() => {
-    config.loadFromFile().then((ok) => {
-      if (!ok) {
-        showToast("Config file not found — is the game installed?", "error");
-      }
+    if (narrow && !wasNarrow.current) setUi({ inspectorOpen: false });
+    wasNarrow.current = narrow;
+  }, [narrow, setUi]);
+
+  // Esc closes the slide-over inspector (the palette handles its own Esc).
+  useEffect(() => {
+    if (!narrow || !inspectorOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented || paletteOpen) return;
+      if (document.querySelector('[role="alertdialog"][aria-modal="true"]')) return;
+      setUi({ inspectorOpen: false });
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [narrow, inspectorOpen, paletteOpen, setUi]);
+
+  // Narrow slide-over is modal: remember focus, move it in, restore it on close.
+  const overlay = narrow && inspectorOpen;
+  const overlayRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!overlay) return;
+    const returnTo = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const raf = requestAnimationFrame(() => {
+      const root = overlayRef.current;
+      if (!root || root.contains(document.activeElement)) return;
+      const target =
+        root.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]') ??
+        root.querySelector<HTMLElement>(FOCUSABLE) ??
+        root;
+      target.focus();
     });
-  }, [activeGame]); // intentionally only re-runs when the active game changes
+    return () => {
+      cancelAnimationFrame(raf);
+      if (returnTo && document.contains(returnTo)) returnTo.focus();
+    };
+  }, [overlay]);
 
-  const handleLoad = useCallback(async () => {
-    const ok = await config.loadFromFile();
-    if (ok) {
-      showToast("Config reloaded from file", "success");
-    } else {
-      showToast("Config file not found.", "error");
-    }
-  }, [config.loadFromFile, showToast]);
-
-  const handleSave = useCallback(async () => {
-    const backupPath = await config.saveToFile();
-    if (backupPath) {
-      showToast("Saved. Backup created.", "success");
-    } else {
-      showToast("Failed to save — check the error above.", "error");
-    }
-  }, [config.saveToFile, showToast]);
-
-  const handleReset = useCallback(() => {
-    if (
-      !window.confirm(
-        "Reset all parameters to their default values?\n\nThis does not affect the file on disk until you save.",
-      )
-    )
-      return;
-    config.resetToDefaults();
-    showToast("Reset to defaults", "info");
-  }, [config.resetToDefaults, showToast]);
-
-  const handleApplyRecommended = useCallback(() => {
-    config.applyRecommended(RECOMMENDED_VALUES);
-    showToast("Recommended values applied", "success");
-  }, [config.applyRecommended, showToast]);
-
-  // Keyboard shortcuts: Ctrl+S (save), Ctrl+R (reload), Ctrl+F (focus search)
-  useEffect(() => {
-    function onKeyDown(e: KeyboardEvent) {
-      const mod = e.ctrlKey || e.metaKey;
-      if (!mod) return;
-      if (e.key === "s") {
-        e.preventDefault();
-        if (config.isDirty && config.status === "idle") handleSave();
-      } else if (e.key === "r") {
-        e.preventDefault();
-        if (config.status === "idle" || config.status === "error") handleLoad();
-      } else if (e.key === "f") {
-        e.preventDefault();
-        document.querySelector<HTMLInputElement>(".search__input")?.focus();
-      }
-    }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [config.isDirty, config.status, handleSave, handleLoad]);
-
-  const displayedParams = useMemo(() => {
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      return PARAMETERS.filter(
-        (p) =>
-          p.label.toLowerCase().includes(q) ||
-          p.cfgKey.toLowerCase().includes(q) ||
-          p.tooltip.toLowerCase().includes(q),
-      );
-    }
-    return PARAMETERS.filter((p) => p.category === activeCategory);
-  }, [searchQuery, activeCategory]);
-
-  const modifiedCount = useMemo(
-    () =>
-      PARAMETERS.filter(
-        (p) => config.values[p.key] !== config.savedValues[p.key],
-      ).length,
-    [config.values, config.savedValues],
-  );
-
-  const configNotFound =
-    config.status === "error" && config.configPath === null;
+  const firstLoad = (current.status === "idle" || current.status === "loading") && current.mtimeMs === null;
+  const unavailable = current.status === "missing" || current.status === "error";
+  const showWelcome = state.settings?.onboardingDone === false && !welcomeDismissed;
 
   return (
-    <div className="app">
+    <div className={`sh-app ${narrow ? "is-narrow" : ""}`}>
       <TitleBar />
-      <Sidebar
-        activeGame={activeGame}
-        activeCategory={activeCategory}
-        values={config.values}
-        savedValues={config.savedValues}
-        configPath={config.configPath}
-        modifiedCount={modifiedCount}
-        onGameChange={handleGameChange}
-        onCategoryChange={handleCategoryChange}
-      />
-
-      <div className="main">
-        <Toolbar
-          activeCategory={activeCategory}
-          searchQuery={searchQuery}
-          paramCount={displayedParams.length}
-          onSearchChange={setSearchQuery}
-          disabled={configNotFound}
-        />
-
-        {configNotFound ? (
-          <ConfigEmpty
-            activeGame={activeGame}
-            errorMessage={config.lastError}
-            isRetrying={config.status === "loading"}
-            onRetry={handleLoad}
-          />
-        ) : (
-          <div className="param-list">
-            {displayedParams.length === 0 ? (
-              <p className="param-list__empty">
-                No parameters found for &ldquo;{searchQuery}&rdquo;
-              </p>
-            ) : (
-              displayedParams.map((param) => (
-                <ParamControl
-                  key={param.key}
-                  param={param}
-                  value={config.values[param.key] ?? param.defaultValue}
-                  savedValue={
-                    config.savedValues[param.key] ?? param.defaultValue
-                  }
-                  onChange={config.updateValue}
-                />
-              ))
-            )}
-          </div>
-        )}
-
-        <ActionBar
-          activeGame={activeGame}
-          isDirty={config.isDirty}
-          status={config.status}
-          configNotFound={configNotFound}
-          onReset={handleReset}
-          onRecommended={handleApplyRecommended}
-          onLoad={handleLoad}
-          onSave={handleSave}
-        />
+      <div className="sh-banners" role="status" aria-live="polite">
+        <BannerStack />
       </div>
+
+      <div className={`sh-body ${inspectorOpen && !narrow ? "has-inspector" : ""}`}>
+        <div className="sh-rail-slot" inert={overlay || undefined}>
+          <SectionRail />
+        </div>
+
+        <main id="sh-main" className="sh-main" aria-label="Settings" inert={overlay || undefined}>
+          {unavailable ? (
+            <div className="sh-main__scroll">
+              <ConfigMissing />
+            </div>
+          ) : (
+            <>
+              <Toolbar />
+              <div className="sh-main__body">{firstLoad ? <LoadingSkeleton /> : <SettingsList />}</div>
+              {isDirty && !inspectorOpen && !firstLoad && <SaveBar />}
+            </>
+          )}
+        </main>
+
+        {inspectorOpen && (
+          <>
+            {narrow && (
+              <div className="sh-scrim" aria-hidden="true" onClick={() => setUi({ inspectorOpen: false })} />
+            )}
+            {narrow ? (
+              <div
+                ref={overlayRef}
+                className="sh-inspector sh-inspector--overlay"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Inspector"
+                data-modal="inspector"
+                tabIndex={-1}
+              >
+                <Inspector />
+              </div>
+            ) : (
+              <div className="sh-inspector">
+                <Inspector />
+              </div>
+            )}
+          </>
+        )}
+      </div>
+
+      <StatusStrip />
+
+      {paletteOpen && <CommandPalette />}
+      {showWelcome && <Welcome onDone={() => setWelcomeDismissed(true)} />}
     </div>
   );
 }

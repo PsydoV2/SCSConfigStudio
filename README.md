@@ -1,152 +1,84 @@
 <p align="center">
-  <img src="resources/icon.png" width="96" alt="SCS Config Studio" />
+  <img src="docs/brand/banner.png" alt="SCS Config Studio: tune what the game menu hides" width="100%" />
 </p>
 
-<h1 align="center">SCS Config Studio</h1>
+SCS Config Studio is a small Windows app that edits the hidden settings in the `config.cfg` of Euro Truck Simulator 2 and American Truck Simulator, with a review step before every save and a backup after it.
 
-<p align="center">
-  A desktop tool for tweaking hidden configuration settings in<br>
-  <strong>Euro Truck Simulator 2</strong> and <strong>American Truck Simulator</strong>.
-</p>
+> Unofficial tool. Not affiliated with SCS Software. Euro Truck Simulator 2 and American Truck Simulator are trademarks of SCS Software.
 
-<p align="center">
-  <img src="https://img.shields.io/badge/platform-Windows-blue?style=flat-square" alt="Platform: Windows" />
-  <img src="https://img.shields.io/badge/Electron-39-47848f?style=flat-square&logo=electron" alt="Electron 39" />
-  <img src="https://img.shields.io/badge/React-19-61dafb?style=flat-square&logo=react" alt="React 19" />
-  <img src="https://img.shields.io/badge/TypeScript-5-3178c6?style=flat-square&logo=typescript" alt="TypeScript 5" />
-</p>
+## Why
 
----
+Both games keep dozens of `uset` lines in `Documents\<game>\config.cfg` that the options menu never shows: traffic density beyond the slider, shadow resolution above Ultra, the dev console, VR supersampling and more. Editing the file by hand means knowing the key names and valid ranges, and remembering to close the game first, because the game rewrites the file when it exits.
 
-## What it does
-
-Both ETS2 and ATS store a `config.cfg` file in the user's Documents folder that contains dozens of settings which are not exposed in the game's options menu. Editing this file manually requires knowing the exact key names, understanding the value ranges, and hoping you don't break anything.
-
-SCS Config Studio gives each of those hidden settings a proper UI — sliders, toggles, segmented buttons — with descriptions, recommended values, and automatic backups before every save.
-
----
+SCS Config Studio gives each of these settings a proper control with a plain-language hint, the game default and a recommended value, and it shows exactly which lines will change before anything touches the disk.
 
 ## Features
 
-- **15 configurable parameters** across 5 categories: World & Traffic, Performance, Developer Tools, Physics, and VR
-- **Automatic config detection** — finds your ETS2/ATS Documents folder without any setup
-- **Safe by default** — a timestamped `.bak` backup is created before every write
-- **Per-game state** — ETS2 and ATS settings are tracked independently
-- **Recommended values** — one click applies a curated set of sensible defaults
-- **Runs in the system tray** — closing the window hides it; the app stays available without cluttering the taskbar
-- **Single instance** — launching a second time brings the existing window to focus instead of opening a duplicate
-- **Custom title bar** with macOS-style window controls
-
----
-
-## Parameters
-
-### World & Traffic
-
-| Setting | Config key | Description |
-|---|---|---|
-| Traffic Density | `g_traffic` | Scales AI traffic beyond the in-game slider maximum of 1.0× |
-| AI Car Detail Distance | `g_lod_factor_traffic` | How far away moving AI vehicles render in full detail |
-| Parked Car Detail Distance | `g_lod_factor_parked` | Same as above for stationary roadside vehicles |
-| Tree Render Distance | `g_tree_default_render_distance` | Pushes vegetation render distance beyond the Ultra preset |
-
-### Performance
-
-| Setting | Config key | Description |
-|---|---|---|
-| Buffer Page Size | `r_buffer_page_size` | Engine memory buffer for asset streaming — raise this if you use heavy map mods |
-| Sun Shadow Resolution | `r_sunshadow_texture_size` | Forces shadow map resolution above the in-game Ultra limit (2048) |
-| Mirror Group Optimization | `r_mirror_group_size` | Batches mirror draw calls to recover a few FPS on CPU-limited setups |
-| Hidden FPS Limiter | `g_fps` | A frame cap independent of VSync and driver-level limiters |
-
-### Developer Tools
-
-| Setting | Config key | Description |
-|---|---|---|
-| Developer Console | `g_console` | Enables the `~` console for teleport, time-skip, and weather commands |
-| Developer Mode | `g_developer` | Enables the free camera (Key 0) and bounding-box overlays |
-| Mini Console Overlay | `g_minicon` | Shows a scrolling log of engine warnings at the top of the screen |
-| Free Camera Speed | `g_flyspeed` | How fast the free camera moves on the numpad (requires Developer Mode) |
-
-### Physics
-
-| Setting | Config key | Description |
-|---|---|---|
-| Auto Suspension Reset | `g_suspension_auto_reset` | When off, manual air suspension adjustments persist between sessions |
-
-### VR
-
-| Setting | Config key | Description |
-|---|---|---|
-| VR Window Lean Fix | `g_hmd_no_outside` | Prevents the camera jumping to the cab roof when leaning out of the window in VR |
-
----
+- **About 20 settings** across Traffic, Graphics, Mirrors, VR, Dev tools and Driving. Each row shows the label, a short hint, the config key, the game default and a recommended value.
+- **Staged changes with review.** Edits stay pending (amber) until you save. The Changes panel lists every line as `old → new`, and the Save button says how many changes it will write.
+- **Undo and redo** across every edit, including applied presets and reset-all.
+- **Presets.** Built-in presets (Vanilla, Recommended, Busy roads, Photo mode, VR comfort, Dev explorer) and your own. Share a preset as plain `uset` text and import one by pasting it.
+- **Backup timeline.** Every save backs up the current file first. Browse backups by day, see what differs from your current values, and restore one with a single click.
+- **Game-running detection.** If the game is running, the app warns you that your changes would be overwritten when it closes, and holds the save until you confirm.
+- **External change detection.** If `config.cfg` changes on disk while the app is open, it reloads, or asks first when you have unsaved changes.
+- **Command palette** (`Ctrl+K`) to jump to any setting by name, key or hint, and to run any action.
+- **ETS2 and ATS side by side.** Both games are detected automatically and tracked separately.
+- **Light and dark theme.**
+- **System tray.** Optionally keep the app in the tray when you close the window. A second launch focuses the running window.
 
 ## Keyboard shortcuts
 
 | Shortcut | Action |
 |---|---|
-| `Ctrl + S` | Save to file |
-| `Ctrl + R` | Reload file from disk |
-| `Ctrl + F` | Focus the search field |
-
----
-
-## System tray
-
-Clicking the window's close button hides the app to the system tray rather than quitting it. The tray icon provides:
-
-- **Left-click / double-click** — restore the window
-- **Right-click → Show** — restore the window
-- **Right-click → Quit** — fully exit the application
-
-If the app is already running in the tray and you launch it again, the existing window is brought to focus instead of opening a second instance.
-
----
+| `Ctrl+S` | Save changes |
+| `Ctrl+Z` | Undo |
+| `Ctrl+Y` or `Ctrl+Shift+Z` | Redo |
+| `Ctrl+K` or `Ctrl+F` | Open the command palette |
+| `Ctrl+1` / `Ctrl+2` | Switch to ETS2 / ATS |
+| `Ctrl+I` | Show or hide the inspector |
+| `Ctrl+R` | Reload from disk (asks first if you have unsaved changes) |
+| `Ctrl` `+` / `Ctrl` `-` | Make the interface larger or smaller (80–200 %, also Ctrl + mouse wheel) |
+| `Ctrl+0` | Reset the interface size to 100 % |
 
 ## Safety
 
-Every save operation writes a backup of the original file next to it before making any changes:
+- **Close the game before saving.** The game writes `config.cfg` when it exits, which would overwrite your changes.
+- **A backup before every write.** The current file is copied next to it as `config.cfg.bak_<timestamp>`. The newest 25 backups per game are kept.
+- **Atomic writes.** The new file is written to a temporary file and then renamed over `config.cfg`, so a crash mid-save cannot leave a half-written file.
+- **Restoring is undoable.** Restoring a backup first backs up the current file, so you can always step back.
+- The app only reads and writes `config.cfg` and its backups. It does not touch game files, profiles or saves.
 
-```
-config.cfg
-config.cfg.bak_1720000000000
-```
+## Install
 
-The app only reads and writes `config.cfg`. It does not touch game executables, save files, or any other files.
+Download the latest release:
 
----
+- `scsconfigstudio-<version>-setup.exe` installs per user, with a Start menu shortcut.
+- `scsconfigstudio-<version>-portable.exe` runs without installing.
+
+The builds are not code-signed, so Windows SmartScreen may ask you to confirm the first launch.
 
 ## Development
 
-**Requirements:** Node.js 20+, npm
+Requirements: Node.js 20 or later and npm.
 
 ```bash
-# Install dependencies
-npm install
-
-# Start in development mode (hot reload)
-npm run dev
-
-# Type-check without building
-npm run typecheck
-
-# Build for production
-npm run build
-
-# Package as a Windows portable executable
-npm run build:win
+npm install          # install dependencies
+npm run dev          # start with hot reload
+npm run typecheck    # type-check main and renderer
+npm run lint         # eslint
+npm run build        # type-check and bundle
+npm run build:win    # package the Windows installer and portable exe
+npm run build:unpack # package to an unpacked folder, for testing
+npm run icons        # regenerate icons, installer art and brand images
 ```
 
-**Stack:** Electron 39 · React 19 · TypeScript 5 · Vite 7 · Custom CSS
+`npm run icons` renders everything in `build/`, `resources/icon.png`, `resources/favicon.ico`, the tray glyphs and the images in `docs/brand/` from the SVG sources in `docs/brand/logo/`. See [docs/brand/BRAND.md](docs/brand/BRAND.md) for the logo, colours and type.
 
----
+Stack: Electron 44, React 19, TypeScript 5, Vite 7 (electron-vite), plain CSS with design tokens. The design system is described in [DESIGN.md](DESIGN.md).
 
 ## Author
 
 Built by [Psydo](https://www.sfalter.de).
-
----
 
 ## License
 

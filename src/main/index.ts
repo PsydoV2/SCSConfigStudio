@@ -1,9 +1,39 @@
 import { app, shell, BrowserWindow, Tray, Menu, nativeImage } from "electron";
-import { join } from "path";
+import path, { join } from "path";
+import { fileURLToPath } from "url";
 import { electronApp, optimizer, is } from "@electron-toolkit/utils";
 import icon from "../../resources/icon.png?asset";
 import trayIconPath from "../../resources/favicon.ico?asset";
+import { attachZoom } from "./services/zoomService";
 import { registerAllIpcHandlers } from "./ipc";
+import { attachMaximizeEvents } from "./ipc/windowHandlers";
+import { isAllowedExternalUrl } from "./ipc/systemHandlers";
+import { applyTheme, getSettings } from "./services/settingsService";
+import { launchGame, startGamePolling, stopGamePolling } from "./services/gameService";
+import { startConfigWatch, stopConfigWatch } from "./services/watchService";
+
+/** True if `url` points at the app's own renderer (dev server origin or the bundled index.html). */
+function isAppUrl(url: string, devUrl: string | undefined, indexHtml: string): boolean {
+  let target: URL;
+  try {
+    target = new URL(url);
+  } catch {
+    return false;
+  }
+  if (devUrl) {
+    try {
+      return target.origin === new URL(devUrl).origin;
+    } catch {
+      return false;
+    }
+  }
+  if (target.protocol !== "file:") return false;
+  try {
+    return path.resolve(fileURLToPath(target)).toLowerCase() === path.resolve(indexHtml).toLowerCase();
+  } catch {
+    return false;
+  }
+}
 
 // ── Single-instance lock ──────────────────────────────────────────────────────
 // Must be called before app.whenReady(). If the lock is not available, another
@@ -13,7 +43,6 @@ const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {
   app.quit();
 } else {
-  // ── Module-level references (set during startup) ──────────────────────────
   let mainWindow: BrowserWindow | null = null;
   let tray: Tray | null = null;
 
@@ -21,31 +50,35 @@ if (!gotLock) {
   // knows to allow the window to actually close instead of hiding it.
   let isQuitting = false;
 
-  // ── Helpers ───────────────────────────────────────────────────────────────
-
   function showWindow(): void {
-    if (!mainWindow) return;
+    if (!mainWindow || mainWindow.isDestroyed()) {
+      createWindow();
+      return;
+    }
     if (mainWindow.isMinimized()) mainWindow.restore();
     mainWindow.show();
     mainWindow.focus();
   }
 
-  // ── Second-instance handler ───────────────────────────────────────────────
+  function quitApp(): void {
+    isQuitting = true;
+    app.quit();
+  }
+
   // Fires on the *first* instance when a second one tries to start.
-  app.on("second-instance", () => {
-    showWindow();
-  });
+  app.on("second-instance", () => showWindow());
 
   // ── Window creation ───────────────────────────────────────────────────────
 
   function createWindow(): void {
-    mainWindow = new BrowserWindow({
-      width: 1000,
-      height: 680,
-      minWidth: 800,
-      minHeight: 560,
+    const win = new BrowserWindow({
+      width: 1180,
+      height: 760,
+      minWidth: 900,
+      minHeight: 600,
       show: false,
       frame: false,
+      backgroundColor: "#0f1214",
       autoHideMenuBar: true,
       icon,
       webPreferences: {
@@ -53,34 +86,51 @@ if (!gotLock) {
         sandbox: false,
       },
     });
+    mainWindow = win;
 
-    mainWindow.on("ready-to-show", () => mainWindow!.show());
+    win.on("ready-to-show", () => win.show());
+    attachMaximizeEvents(win);
+    attachZoom(win);
 
-    // Intercept close → hide to tray unless we are actually quitting.
-    mainWindow.on("close", (e) => {
-      if (!isQuitting) {
+    // Hide to tray on close (if enabled) unless we are actually quitting.
+    win.on("close", (e) => {
+      if (!isQuitting && getSettings().closeToTray) {
         e.preventDefault();
-        mainWindow?.hide();
+        win.hide();
       }
     });
 
-    mainWindow.webContents.setWindowOpenHandler(({ url }) => {
-      shell.openExternal(url);
+    win.on("closed", () => {
+      if (mainWindow === win) mainWindow = null;
+      if (!getSettings().closeToTray) quitApp();
+    });
+
+    win.webContents.setWindowOpenHandler(({ url }) => {
+      if (isAllowedExternalUrl(url)) void shell.openExternal(url);
       return { action: "deny" };
     });
 
-    if (is.dev && process.env["ELECTRON_RENDERER_URL"]) {
-      mainWindow.loadURL(process.env["ELECTRON_RENDERER_URL"]);
+    const devUrl = is.dev ? process.env["ELECTRON_RENDERER_URL"] : undefined;
+    const indexHtml = join(__dirname, "../renderer/index.html");
+
+    // Never let the window navigate away from the app itself.
+    const blockForeignNavigation = (e: Electron.Event, url: string): void => {
+      if (!isAppUrl(url, devUrl, indexHtml)) e.preventDefault();
+    };
+    win.webContents.on("will-navigate", blockForeignNavigation);
+    win.webContents.on("will-redirect", blockForeignNavigation);
+
+    if (devUrl) {
+      void win.loadURL(devUrl);
     } else {
-      mainWindow.loadFile(join(__dirname, "../renderer/index.html"));
+      void win.loadFile(indexHtml);
     }
   }
 
   // ── Tray creation ─────────────────────────────────────────────────────────
 
   function createTray(): void {
-    // Use the ICO on Windows (multi-resolution, sharp at 16px),
-    // fall back to the PNG on other platforms.
+    // ICO on Windows (multi-resolution, sharp at 16px), PNG elsewhere.
     const img =
       process.platform === "win32"
         ? nativeImage.createFromPath(trayIconPath)
@@ -88,42 +138,34 @@ if (!gotLock) {
 
     tray = new Tray(img);
     tray.setToolTip("SCS Config Studio");
-
-    const menu = Menu.buildFromTemplate([
-      {
-        label: "Show",
-        click: () => showWindow(),
-      },
-      { type: "separator" },
-      {
-        label: "Quit",
-        click: () => {
-          isQuitting = true;
-          app.quit();
-        },
-      },
-    ]);
-
-    tray.setContextMenu(menu);
-
-    // Left-click on the tray icon restores the window (Windows convention).
+    tray.setContextMenu(
+      Menu.buildFromTemplate([
+        { label: "Open", click: () => showWindow() },
+        { label: "Launch Euro Truck Simulator 2", click: () => void launchGame("ets2") },
+        { label: "Launch American Truck Simulator", click: () => void launchGame("ats") },
+        { type: "separator" },
+        { label: "Quit", click: () => quitApp() },
+      ])
+    );
     tray.on("click", () => showWindow());
-    // Double-click as fallback.
     tray.on("double-click", () => showWindow());
   }
 
   // ── App lifecycle ─────────────────────────────────────────────────────────
 
-  app.whenReady().then(() => {
+  void app.whenReady().then(() => {
     electronApp.setAppUserModelId("com.psydo.scsconfigstudio");
 
     app.on("browser-window-created", (_, window) => {
       optimizer.watchWindowShortcuts(window);
     });
 
+    applyTheme(getSettings().theme);
     registerAllIpcHandlers();
     createWindow();
     createTray();
+    startGamePolling();
+    startConfigWatch();
 
     // macOS: clicking the dock icon should restore the window.
     app.on("activate", () => showWindow());
@@ -131,12 +173,14 @@ if (!gotLock) {
 
   // Do NOT quit when all windows are hidden — the tray keeps the app alive.
   app.on("window-all-closed", () => {
-    // intentionally empty
+    if (!getSettings().closeToTray) quitApp();
   });
 
-  // Ensure isQuitting is set when the OS requests shutdown or the user
-  // picks Quit from the macOS dock menu.
   app.on("before-quit", () => {
     isQuitting = true;
+    stopGamePolling();
+    stopConfigWatch();
+    tray?.destroy();
+    tray = null;
   });
 }

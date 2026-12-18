@@ -1,0 +1,196 @@
+/* Feedback layer: toasts, confirm dialog, banners. Prefix `fb-`. */
+
+/* ─── Toasts ───────────────────────────────────────────────────────────────── */
+
+.fb-toasts:focus {
+  outline: none;
+}
+
+.fb-toasts {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--status-h) + var(--s-5));
+  transform: translateX(-50%);
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-4);
+  width: max-content;
+  max-width: min(560px, calc(100vw - 2 * var(--s-6)));
+  pointer-events: none;
+}
+
+.fb-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  min-height: 40px;
+  max-width: 100%;
+  padding: var(--s-3) var(--s-3) var(--s-3) var(--s-5);
+  border-radius: var(--r-md);
+  background: var(--c-overlay);
+  box-shadow: var(--shadow-float);
+  color: var(--c-text);
+  font-size: var(--fs-base);
+  animation: fb-toast-in var(--t-med) var(--ease-out);
+}
+
+.fb-toast__msg {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: var(--s-1) 0;
+  line-height: 1.4;
+  user-select: text;
+}
+
+.fb-toast__action {
+  flex-shrink: 0;
+  height: 26px;
+  padding: 0 var(--s-4);
+  border-radius: var(--r-sm);
+  color: var(--c-blue);
+  font-weight: 600;
+  font-size: var(--fs-base);
+  transition: background-color var(--t-fast) var(--ease-out);
+}
+.fb-toast__action:hover {
+  background: var(--c-blue-soft);
+}
+
+.fb-toast__close {
+  flex-shrink: 0;
+}
+
+@keyframes fb-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* ─── Confirm dialog ───────────────────────────────────────────────────────── */
+
+.fb-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: var(--s-6);
+  background: var(--c-scrim);
+  animation: fb-fade-in var(--t-med) var(--ease-out);
+}
+
+.fb-dialog {
+  width: 420px;
+  max-width: 100%;
+  padding: var(--s-7) var(--s-7) var(--s-6);
+  border-radius: var(--r-md);
+  background: var(--c-overlay);
+  box-shadow: var(--shadow-float);
+  animation: fb-dialog-in var(--t-med) var(--ease-out);
+}
+
+.fb-dialog__title {
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--c-text);
+}
+
+.fb-dialog__body {
+  margin-top: var(--s-4);
+  color: var(--c-text-2);
+  font-size: var(--fs-base);
+  line-height: 1.5;
+  user-select: text;
+}
+
+.fb-dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s-4);
+  margin-top: var(--s-8);
+}
+
+@keyframes fb-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fb-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+}
+
+/* ─── Banners ──────────────────────────────────────────────────────────────── */
+
+.fb-banners {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.fb-banner {
+  overflow: hidden;
+  min-height: 40px;
+  border-bottom: 1px solid var(--c-line);
+  background: var(--c-surface);
+  animation: fb-banner-in var(--t-med) var(--ease-out);
+}
+
+.fb-banner__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--s-5);
+  min-height: 40px;
+  padding: var(--s-2) var(--s-4) var(--s-2) var(--s-6);
+}
+
+.fb-banner--amber .fb-banner__inner {
+  background: var(--c-amber-soft);
+}
+.fb-banner--red .fb-banner__inner {
+  background: var(--c-red-soft);
+}
+.fb-banner--blue .fb-banner__inner {
+  background: var(--c-blue-soft);
+}
+
+.fb-banner__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  color: var(--c-text);
+  font-size: var(--fs-base);
+  font-weight: 500;
+}
+
+.fb-banner__actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--s-3);
+}
+
+@keyframes fb-banner-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fb-toast,
+  .fb-scrim,
+  .fb-dialog,
+  .fb-banner {
+    animation: none;
+  }
+}

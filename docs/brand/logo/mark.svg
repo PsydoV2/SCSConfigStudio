@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>SCS Config Studio</title>
+  <!-- Master mark, 1024 grid. Gauge centre (512, 600), arc r 262–350,
+       240° sweep in 8 segments with 5° gaps. Needle at 61.25° (between
+       segment 6 and 7). Source of truth for sizes >= 40 px. -->
+  <defs>
+    <linearGradient id="plate" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#141A1F"/>
+      <stop offset="1" stop-color="#0A0E11"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".16"/>
+      <stop offset=".22" stop-color="#FFFFFF" stop-opacity=".03"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <!-- plate -->
+  <rect x="48" y="48" width="928" height="928" rx="208" fill="url(#plate)"/>
+  <rect x="52" y="52" width="920" height="920" rx="204" fill="none" stroke="#2A343C" stroke-width="8"/>
+  <rect x="56" y="56" width="912" height="912" rx="200" fill="none" stroke="url(#rim)" stroke-width="4"/>
+  <!-- lit segments (amber) -->
+  <path fill="#FFB000" d="M208.9 775A350 350 0 0 1 163 626.7L250.8 620A262 262 0 0 0 285.1 731ZM162 596.2A350 350 0 0 1 198.1 445.2L277 484.1A262 262 0 0 0 250 597.1ZM212.8 418.4A350 350 0 0 1 320.7 306.9L368.8 380.6A262 262 0 0 0 288 464.1ZM347 291.3A350 350 0 0 1 496.7 250.3L500.6 338.2A262 262 0 0 0 388.5 368.9ZM527.3 250.3A350 350 0 0 1 677 291.3L635.5 368.9A262 262 0 0 0 523.4 338.2ZM703.3 306.9A350 350 0 0 1 811.2 418.4L736 464.1A262 262 0 0 0 655.2 380.6Z"/>
+  <!-- unlit segments -->
+  <path fill="#2E3943" d="M825.9 445.2A350 350 0 0 1 862 596.2L774 597.1A262 262 0 0 0 747 484.1ZM861 626.7A350 350 0 0 1 815.1 775L738.9 731A262 262 0 0 0 773.2 620Z"/>
+  <!-- recommended notch (teal), outside the arc at the needle angle -->
+  <path d="M848.7 415.3L880.2 398" stroke="#2BD4C4" stroke-width="22" stroke-linecap="round"/>
+  <!-- needle -->
+  <path fill="#E6EDF2" d="M522.6 619.3L798.6 453L790 437.2L501.4 580.7Z"/>
+  <!-- hub -->
+  <circle cx="512" cy="600" r="56" fill="#E6EDF2"/>
+  <circle cx="512" cy="600" r="18" fill="#0C1013"/>
+</svg>

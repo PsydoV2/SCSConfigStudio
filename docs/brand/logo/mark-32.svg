@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <title>SCS Config Studio</title>
+  <!-- Hinted for 32 px (also used at 40). 4 segments, 4 px arc, 2 px needle. -->
+  <rect x="1" y="1" width="30" height="30" rx="7" fill="#0C1013"/>
+  <rect x="1.5" y="1.5" width="29" height="29" rx="6.5" fill="none" stroke="#2A343C"/>
+  <path fill="#FFB000" d="M5.6 25A12 12 0 0 1 4.8 14.7L8.5 16.1A8 8 0 0 0 9.1 23ZM5.9 12.5A12 12 0 0 1 14.7 7.1L15.2 11A8 8 0 0 0 9.3 14.6ZM17.3 7.1A12 12 0 0 1 26.1 12.5L22.7 14.6A8 8 0 0 0 16.8 11Z"/>
+  <path fill="#3A4650" d="M27.2 14.7A12 12 0 0 1 26.4 25L22.9 23A8 8 0 0 0 23.5 16.1Z"/>
+  <path fill="#E6EDF2" d="M17 20.9L25.8 15.1L24.9 13.3L15 17.1Z"/>
+  <circle cx="16" cy="19" r="3" fill="#E6EDF2"/>
+</svg>

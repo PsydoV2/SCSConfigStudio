@@ -1,0 +1,659 @@
+/* Settings list — manifest rows + gauge controls. Prefix `st-`. See DESIGN.md §2–4, §7 (calm rules).
+   At rest only changed rows carry color (teal modified / amber unsaved); everything else recedes. */
+
+/* ─── Scroll container & sections ─────────────────────────────────────────── */
+
+.st-scroll {
+  --st-gutter: var(--s-8);
+  --st-marker-gap: var(--s-6);
+  --st-knob: var(--c-text);
+
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  container-type: inline-size;
+  padding: 0 var(--st-gutter);
+  scroll-padding-top: 52px;
+}
+
+[data-theme="light"] .st-scroll {
+  --st-knob: var(--c-raised);
+}
+
+.st-section + .st-section {
+  margin-top: var(--s-8);
+}
+
+.st-section__head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-5);
+  min-height: 48px;
+  padding: var(--s-8) var(--s-4) var(--s-4) calc(3px + var(--st-marker-gap));
+  background: var(--c-bg);
+  border-bottom: 1px solid var(--c-line-strong);
+}
+
+.st-section__title {
+  flex: none;
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--c-text);
+}
+
+.st-end {
+  height: calc(100vh - 240px);
+  min-height: 120px;
+}
+
+/* ─── Empty state ─────────────────────────────────────────────────────────── */
+
+.st-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-4);
+  padding: var(--s-9) calc(3px + var(--st-marker-gap));
+}
+
+.st-empty__title {
+  font-size: var(--fs-md);
+  font-weight: 500;
+  color: var(--c-text);
+}
+
+/* ─── Row ─────────────────────────────────────────────────────────────────── */
+
+.st-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3px minmax(0, 1fr) var(--control-w) 28px;
+  grid-template-areas:
+    "marker meta control actions"
+    "marker details details details";
+  column-gap: var(--st-marker-gap);
+  align-items: center;
+  min-height: 56px;
+  padding-right: var(--s-4);
+  border-bottom: 1px solid var(--c-line);
+  transition: background-color var(--t-fast) var(--ease-out);
+}
+
+.st-row:hover {
+  background: var(--c-hover);
+}
+
+.st-row__flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--c-blue-soft);
+  box-shadow: inset 2px 0 0 var(--c-blue);
+  opacity: 0;
+  animation: st-locate 900ms var(--ease-out);
+}
+
+@keyframes st-locate {
+  0%,
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes st-locate-static {
+  0%,
+  99.9% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Marker telltale */
+.st-row__marker {
+  grid-area: marker;
+  align-self: stretch;
+  width: 3px;
+  margin: 10px 0;
+  border-radius: 0 2px 2px 0;
+  background: transparent;
+  transition: background-color var(--t-med) var(--ease-out);
+}
+.st-row--modified .st-row__marker {
+  background: var(--c-teal);
+}
+.st-row--unsaved .st-row__marker {
+  background: var(--c-amber);
+}
+
+/* Meta column */
+.st-row__meta {
+  grid-area: meta;
+  min-width: 0;
+  padding: var(--s-5) 0;
+  align-self: center;
+}
+
+.st-row__label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  max-width: 100%;
+  margin: -2px -4px;
+  padding: 2px 4px;
+  border-radius: var(--r-xs);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--c-text);
+  text-align: left;
+}
+
+.st-row__label > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.st-row__chev {
+  flex: none;
+  color: var(--c-text-3);
+  opacity: 0;
+  transition:
+    transform var(--t-med) var(--ease-out),
+    opacity var(--t-fast) var(--ease-out);
+}
+.st-row:hover .st-row__chev,
+.st-row__label:focus-visible .st-row__chev,
+.st-row.is-expanded .st-row__chev {
+  opacity: 1;
+}
+.st-row.is-expanded .st-row__chev {
+  transform: rotate(90deg);
+}
+
+.st-row__hint {
+  margin-top: 2px;
+  font-size: var(--fs-sm);
+  line-height: 1.35;
+  color: var(--c-text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 60ch;
+}
+/* Expanded: the full hint wraps in place instead of being repeated in the details. */
+.st-row.is-expanded .st-row__hint {
+  white-space: normal;
+}
+
+/* Inline notes: risk + requirements. Actionable, so they stay — one line each. */
+.st-row__note {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: var(--s-3);
+  min-width: 0;
+  margin-top: var(--s-2);
+  font-size: var(--fs-sm);
+  line-height: 1.35;
+}
+.st-row__note > svg,
+.st-row__note > .st-textbtn {
+  flex: none;
+}
+.st-row__note-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.st-row__note--risk {
+  color: var(--c-red);
+}
+.st-row__note--link {
+  color: var(--c-text-2);
+}
+.st-row__note--link > svg {
+  color: var(--c-text-3);
+}
+
+.st-textbtn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 2px 6px;
+  border-radius: var(--r-xs);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--c-blue);
+}
+.st-textbtn:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Actions */
+.st-row__actions {
+  grid-area: actions;
+  display: grid;
+  place-items: center;
+}
+.st-reset.ui-icon-btn {
+  width: 28px;
+  height: 28px;
+}
+/* Visible only on row hover / focus; stays in the tab order while the row is changed. */
+.st-reset.ui-icon-btn {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--t-fast) var(--ease-out);
+}
+.st-row:hover .st-reset.ui-icon-btn,
+.st-row:focus-within .st-reset.ui-icon-btn {
+  opacity: 1;
+  pointer-events: auto;
+}
+.st-reset.ui-icon-btn.is-idle {
+  visibility: hidden;
+}
+
+/* ─── Details (expand) ────────────────────────────────────────────────────── */
+
+.st-row__details {
+  grid-area: details;
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--t-med) var(--ease-out);
+  cursor: auto;
+}
+.st-row.is-expanded .st-row__details {
+  grid-template-rows: 1fr;
+}
+.st-row__details-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.st-details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  max-width: 72ch;
+  padding: 0 0 var(--s-6);
+}
+
+.st-details__desc {
+  font-size: var(--fs-base);
+  color: var(--c-text-2);
+  line-height: 1.5;
+}
+
+.st-details__note {
+  display: flex;
+  gap: var(--s-3);
+  font-size: var(--fs-sm);
+  color: var(--c-text-2);
+}
+.st-details__note > svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--c-blue);
+}
+
+.st-details__restart {
+  font-size: var(--fs-sm);
+  color: var(--c-text-2);
+}
+
+.st-details__facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-4) var(--s-7);
+  font-size: var(--fs-sm);
+  color: var(--c-text-3);
+}
+.st-details__facts .st-details__val {
+  color: var(--c-text);
+  font-weight: 500;
+}
+.st-details__key {
+  color: var(--c-text-2);
+  user-select: text;
+}
+.st-details__rec {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--s-3);
+}
+.st-details__rec .num {
+  color: var(--c-teal);
+}
+
+.st-details__line {
+  align-self: flex-start;
+  padding: var(--s-2) var(--s-4);
+  border-radius: var(--r-xs);
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  color: var(--c-text-2);
+  user-select: text;
+}
+
+/* ─── Control column ──────────────────────────────────────────────────────── */
+
+.st-control {
+  grid-area: control;
+  min-width: 0;
+}
+
+/* Gauge: [bar 1fr][readout 72px]. Rows at default recede (text-3); only changed
+   rows light up teal/amber; red only while the value is actually in the risk range. */
+.st-gauge {
+  --seg-lit: var(--c-text-3);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 72px;
+  column-gap: var(--s-5);
+  align-items: center;
+}
+.st-gauge.st-gauge--modified {
+  --seg-lit: var(--c-teal);
+}
+.st-gauge.st-gauge--unsaved {
+  --seg-lit: var(--c-amber);
+}
+.st-gauge.is-risky {
+  --seg-lit: var(--c-red);
+}
+
+.st-gauge__track {
+  position: relative;
+  min-width: 0;
+}
+
+.st-gauge__bar {
+  display: flex;
+  gap: 2px;
+  height: 14px;
+  border-radius: var(--r-xs);
+  cursor: pointer;
+  touch-action: none;
+}
+
+.st-gauge__seg {
+  flex: 1 1 0;
+  min-width: 2px;
+  border-radius: var(--r-xs);
+  background: var(--c-control-off);
+  transition: background-color var(--t-fast) var(--ease-out);
+}
+.st-gauge__seg.is-lit {
+  background: var(--seg-lit);
+}
+
+
+/* Hidden native range: keyboard + AT. Focus ring is drawn on the bar. */
+.st-gauge__range {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 14px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.st-gauge__track:has(.st-gauge__range:focus-visible) .st-gauge__bar {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 3px;
+}
+
+/* Notch strip sits under the bar out of flow, so the bar centers on the row and
+   showing the notches never shifts anything. */
+.st-gauge__scale {
+  position: absolute;
+  top: calc(100% + 3px);
+  left: 0;
+  right: 0;
+  height: 6px;
+  opacity: 0;
+  transition: opacity var(--t-med) var(--ease-out);
+}
+.st-row:hover .st-gauge__scale,
+.st-row:focus-within .st-gauge__scale {
+  opacity: 1;
+}
+
+.st-gauge__notch {
+  position: absolute;
+  top: -1px;
+  width: 8px;
+  height: 8px;
+  transform: translateX(-50%);
+}
+.st-gauge__notch::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 0;
+  width: 2px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--c-text-2);
+}
+.st-gauge__notch--rec::before {
+  background: var(--c-teal);
+}
+
+/* Readout */
+.st-readout {
+  position: relative;
+  justify-self: start;
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  min-width: 0;
+}
+
+.st-readout__input {
+  field-sizing: content;
+  min-width: 1ch;
+  max-width: 60px;
+  padding: 0 1px;
+  border: 0;
+  border-bottom: 1px dashed transparent;
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--c-text);
+  cursor: text;
+}
+.st-readout__input:hover {
+  border-bottom-color: var(--c-line-strong);
+}
+.st-readout__input:focus {
+  border-bottom: 1px solid var(--c-focus);
+}
+
+.st-readout__unit {
+  font-size: var(--fs-xs);
+  color: var(--c-text-3);
+  white-space: nowrap;
+}
+
+/* "was X": unsaved rows only, tucked under the value it belongs to. Out of flow
+   so it never changes the row height. */
+.st-was {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 1px;
+  font-family: var(--font-ui);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--c-text-3);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.st-readout > .st-was,
+.st-select-wrap > .st-was {
+  left: auto;
+  right: 0;
+}
+
+/* Toggle: [switch, right-aligned in 1fr][On/Off in readout column] */
+.st-toggle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 72px;
+  column-gap: var(--s-5);
+  align-items: center;
+}
+
+.st-toggle__track {
+  --track-on: var(--c-text-3);
+  position: relative;
+  justify-self: end;
+  width: 36px;
+  height: 20px;
+  border-radius: 10px;
+  /* Off track: --c-control-off (≥ 3:1), never --c-line-strong (borders only).
+     The knob (text in dark, white in light) sits on it with clear contrast. */
+  background: var(--c-control-off);
+  transition: background-color var(--t-fast) var(--ease-out);
+}
+.st-toggle--modified .st-toggle__track {
+  --track-on: var(--c-teal);
+}
+.st-toggle--unsaved .st-toggle__track {
+  --track-on: var(--c-amber);
+}
+.st-toggle__track.is-on {
+  background: var(--track-on);
+}
+
+.st-toggle__knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--st-knob);
+  transition: transform var(--t-med) var(--ease-out);
+}
+.st-toggle__track.is-on .st-toggle__knob {
+  transform: translateX(16px);
+}
+.st-toggle--unsaved .st-toggle__track.is-on .st-toggle__knob {
+  background: var(--c-on-amber);
+}
+[data-theme="dark"] .st-toggle--modified .st-toggle__track.is-on .st-toggle__knob,
+[data-theme="dark"] .st-toggle--default .st-toggle__track.is-on .st-toggle__knob {
+  background: var(--c-bg);
+}
+
+.st-toggle__text {
+  position: relative;
+  font-size: var(--fs-sm);
+  color: var(--c-text-2);
+}
+
+/* Selects: right-aligned so every control ends on the same edge */
+.st-select-wrap {
+  position: relative;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.st-seg {
+  max-width: 100%;
+}
+.st-select-wrap--modified .st-seg .ui-seg__item.is-selected {
+  box-shadow: inset 0 -2px 0 var(--c-teal), inset 0 0 0 1px var(--c-line-strong);
+}
+.st-select-wrap--unsaved .st-seg .ui-seg__item.is-selected {
+  box-shadow: inset 0 -2px 0 var(--c-amber), inset 0 0 0 1px var(--c-line-strong);
+}
+
+.st-select {
+  position: relative;
+  display: inline-flex;
+  width: 100%;
+}
+.st-select select {
+  appearance: none;
+  width: 100%;
+  height: 30px;
+  padding: 0 28px 0 var(--s-4);
+  border: 1px solid var(--c-line-strong);
+  border-radius: var(--r-sm);
+  background: var(--c-raised);
+  font-size: var(--fs-base);
+  font-variant-numeric: tabular-nums;
+  color: var(--c-text);
+  cursor: pointer;
+}
+.st-select select:hover {
+  border-color: var(--c-text-3);
+}
+.st-select-wrap--modified .st-select select {
+  border-left: 3px solid var(--c-teal);
+}
+.st-select-wrap--unsaved .st-select select {
+  border-left: 3px solid var(--c-amber);
+}
+.st-select select option {
+  background: var(--c-overlay);
+  color: var(--c-text);
+}
+.st-select__chev {
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--c-text-2);
+}
+
+/* ─── Narrow main pane ────────────────────────────────────────────────────── */
+
+@media (max-width: 1000px) {
+  .st-scroll {
+    --st-gutter: var(--s-6);
+    --st-marker-gap: var(--s-5);
+  }
+}
+
+/* ─── Reduced motion ──────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .st-row__flash {
+    animation-name: st-locate-static;
+    animation-timing-function: linear;
+  }
+  .st-row__details,
+  .st-row__chev,
+  .st-toggle__knob,
+  .st-gauge__seg,
+  .st-gauge__scale,
+  .st-reset.ui-icon-btn,
+  .st-row__marker {
+    transition: none;
+  }
+}

@@ -1,6 +1,8 @@
 appId: com.psydo.scsconfigstudio
 productName: SCS Config Studio
-icon: resources/icon.png
+copyright: "Copyright © 2026 Psydo"
+# Icons and installer artwork live in build/ and are generated from
+# docs/brand/logo/*.svg by `npm run icons`.
 directories:
   buildResources: build
 files:
@@ -10,16 +12,39 @@ files:
   - '!{.eslintcache,eslint.config.mjs,.prettierignore,.prettierrc.yaml,dev-app-update.yml,CHANGELOG.md,README.md}'
   - '!{.env,.env.*,.npmrc,pnpm-lock.yaml}'
   - '!{tsconfig.json,tsconfig.node.json,tsconfig.web.json}'
+  - '!{docs,scripts,build}/**'
+  - '!DESIGN.md'
 asarUnpack:
   - resources/**
 win:
   executableName: SCSConfigStudio
+  icon: build/icon.ico
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
 nsis:
-  artifactName: ${name}-${version}-setup.${ext}
-  shortcutName: ${productName}
-  uninstallDisplayName: ${productName}
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  installerHeaderIcon: build/icon.ico
+  installerSidebar: build/installerSidebar.bmp
+  uninstallerSidebar: build/installerSidebar.bmp
+  installerHeader: build/installerHeader.bmp
   createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: SCS Config Studio
+  uninstallDisplayName: ${productName}
+  artifactName: ${name}-${version}-setup.${ext}
+portable:
+  artifactName: ${name}-${version}-portable.${ext}
 mac:
+  icon: build/icon.icns
   entitlementsInherit: build/entitlements.mac.plist
   extendInfo:
     - NSDocumentsFolderUsageDescription: Application requests access to the user's Documents folder.
@@ -28,6 +53,7 @@ mac:
 dmg:
   artifactName: ${name}-${version}.${ext}
 linux:
+  icon: build/icons
   target:
     - AppImage
     - deb
@@ -38,4 +64,5 @@ appImage:
 npmRebuild: false
 publish:
   provider: generic
+  # Placeholder: no update server exists yet. Replace before enabling auto-updates.
   url: https://example.com/auto-updates
