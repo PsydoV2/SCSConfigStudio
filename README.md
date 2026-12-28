@@ -85,7 +85,7 @@ Stack: Tauri 2 (Rust), React 19, TypeScript 5, Vite 7, plain CSS with design tok
 
 ### Releasing
 
-GitHub Actions checks and builds every push to `main` for Windows, macOS and Linux. To publish a release:
+GitHub Actions checks and builds the app for Windows, macOS and Linux, but only for a version tag or when you start the workflow by hand. To publish a release:
 
 1. Set the version in `package.json` and `src-tauri/Cargo.toml`.
 2. Write the release notes in `docs/releases/v<version>.md`.

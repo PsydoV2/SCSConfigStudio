@@ -1,11 +1,10 @@
 name: Build
 
-# Checks every push to main. A tag like v3.0.0 also publishes a release with the packages.
+# A tag like v3.0.0 builds all packages and publishes them as a release.
+# Started by hand (Actions → Build → Run workflow), it only checks and builds.
 on:
   push:
-    branches: [main]
     tags: ["v*"]
-  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -38,7 +37,10 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with: { workspaces: src-tauri }
       - if: matrix.name == 'linux'
+        # A package server that hangs should not block the run for hours
+        timeout-minutes: 8
         run: |
+          printf 'Acquire::Retries "3";\nAcquire::http::Timeout "20";\nAcquire::https::Timeout "20";\n' | sudo tee /etc/apt/apt.conf.d/99timeouts
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev xdg-utils
       - run: npm ci
