@@ -6,13 +6,16 @@ import { GameSwitcher } from "./GameSwitcher";
 import { useAppVersion } from "./hooks";
 import { useShellActions } from "./useShellActions";
 
+/** macOS keeps its own window buttons, they sit on top of the left end of the bar. */
+const isMac = navigator.userAgent.includes("Macintosh");
+
 export function TitleBar() {
   const { state } = useStudio();
   const { openPalette, toggleInspector } = useShellActions();
   const version = useAppVersion();
 
   return (
-    <header className="sh-titlebar">
+    <header className={`sh-titlebar ${isMac ? "is-mac" : ""}`} data-tauri-drag-region="deep">
       <div className="sh-titlebar__brand" title={version ? `SCS Config Studio v${version}` : "SCS Config Studio"}>
         <BrandMark size={18} />
         <span className="sh-titlebar__name">SCS Config Studio</span>
@@ -22,8 +25,7 @@ export function TitleBar() {
         <GameSwitcher />
       </div>
 
-      {/* Native drag region; Windows toggles maximize on double-click here. */}
-      <div className="sh-titlebar__drag" onDoubleClick={() => window.api.window.maximize()} />
+      <div className="sh-titlebar__drag" />
 
       <button
         type="button"
@@ -48,7 +50,7 @@ export function TitleBar() {
         />
       </div>
 
-      <CaptionButtons />
+      {!isMac && <CaptionButtons />}
     </header>
   );
 }

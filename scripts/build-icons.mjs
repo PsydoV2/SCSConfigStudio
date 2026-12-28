@@ -62,8 +62,6 @@ const src = {
   s32: readFileSync(join(LOGO, "mark-32.svg"), "utf8"),
   s24: readFileSync(join(LOGO, "mark-24.svg"), "utf8"),
   s16: readFileSync(join(LOGO, "mark-16.svg"), "utf8"),
-  monoLight: readFileSync(join(LOGO, "mark-mono-light.svg"), "utf8"),
-  monoDark: readFileSync(join(LOGO, "mark-mono-dark.svg"), "utf8"),
 };
 function markFor(size) {
   if (size <= 16) return src.s16;
@@ -88,14 +86,6 @@ function place(svg, x, y, s) {
   const ns = `m${uid++}`;
   const scoped = body.replace(/id="([^"]+)"/g, `id="${ns}-$1"`).replace(/url\(#([^)]+)\)/g, `url(#${ns}-$1)`);
   return `<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="${vb}">${scoped}</svg>`;
-}
-/** A hinted mark turned into a single-colour glyph (plate removed). */
-function monoize(svg, color) {
-  return svg
-    .replace(/<rect[^>]*\/>/g, "")
-    .replace(/fill="#3A4650"/g, `fill="${color}" fill-opacity=".4"`)
-    .replace(/fill="#[0-9A-Fa-f]{6}"/g, (m) => (m.includes("fill-opacity") ? m : `fill="${color}"`))
-    .replace(/stroke="#[0-9A-Fa-f]{6}"/g, `stroke="${color}"`);
 }
 
 // ---------------------------------------------------------------- render
@@ -309,40 +299,28 @@ async function main() {
   write("docs/brand/logo/wordmark-horizontal-on-light.svg", wordmarkSvg({ markSize: 96, color: "#11171B" }));
   write("docs/brand/logo/wordmark-horizontal.png", renderPng(wordmarkSvg({ markSize: 96 }), 1200));
 
-  // 2. Windows .ico (installer, exe)
+  // 2. App icons, named the way Tauri expects them
   const icoSizes = [16, 20, 24, 32, 40, 48, 64, 256];
-  write("build/icon.ico", await pngToIco(icoSizes.map(renderMark)));
-
-  // 3. Base PNG + Linux set
+  write("src-tauri/icons/icon.ico", await pngToIco(icoSizes.map(renderMark)));
   const png1024 = renderMark(1024);
-  write("build/icon.png", png1024);
-  for (const s of [16, 32, 48, 64, 128, 256, 512]) write(`build/icons/${s}x${s}.png`, renderMark(s));
+  write("src-tauri/icons/icon.png", png1024);
+  for (const s of [32, 64, 128]) write(`src-tauri/icons/${s}x${s}.png`, renderMark(s));
+  write("src-tauri/icons/128x128@2x.png", renderMark(256));
 
-  // 4. macOS .icns
+  // 3. macOS .icns
   const icns = png2icons.createICNS(png1024, png2icons.BICUBIC2, 0);
   if (!icns) throw new Error("png2icons failed to build icon.icns");
-  write("build/icon.icns", icns);
+  write("src-tauri/icons/icon.icns", icns);
 
-  // 5. Runtime resources (imported by src/main/index.ts — keep the names)
-  write("resources/icon.png", renderMark(512));
-  write("resources/favicon.ico", await pngToIco([16, 20, 24, 32, 48].map(renderMark)));
+  // 4. NSIS bitmaps (24-bit BMP, no alpha)
+  write("src-tauri/installer/installerSidebar.bmp", await toBmp(renderPng(installerSidebar(), 164), C.bg));
+  write("src-tauri/installer/installerHeader.bmp", await toBmp(renderPng(installerHeader(), 150), "#FFFFFF"));
 
-  // 6. Tray glyphs. "-light" = light glyph for dark taskbars,
-  //    "-dark" = dark glyph for light taskbars.
-  for (const [name, color] of [["light", "#FFFFFF"], ["dark", "#0C1013"]]) {
-    write(`resources/tray-${name}.png`, renderPng(monoize(src.s16, color), 16));
-    write(`resources/tray-${name}@2x.png`, renderPng(monoize(src.s32, color), 32));
-  }
-
-  // 7. NSIS bitmaps (24-bit BMP, no alpha)
-  write("build/installerSidebar.bmp", await toBmp(renderPng(installerSidebar(), 164), C.bg));
-  write("build/installerHeader.bmp", await toBmp(renderPng(installerHeader(), 150), "#FFFFFF"));
-
-  // 8. Docs / repo artwork
+  // 5. Docs / repo artwork
   write("docs/brand/banner.png", renderPng(banner(), 1280));
   write("docs/brand/social-preview.png", renderPng(socialPreview(), 1280));
 
-  // 9. Contact sheet for quick review of small-size rendering
+  // 6. Contact sheet for quick review of small-size rendering
   const sheetSizes = [16, 20, 24, 32, 40, 48, 64, 128, 256];
   let x = 24;
   const comps = [];

@@ -1,6 +1,15 @@
 import { useEffect, useState } from "react";
 
-/** Windows caption buttons (Segoe Fluent Icons glyphs), 46×40 each. */
+/** Drawn instead of taken from Segoe Fluent Icons, because Linux doesn't have that font. */
+function Glyph({ d }: { d: string }) {
+  return (
+    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" aria-hidden="true">
+      <path d={d} />
+    </svg>
+  );
+}
+
+/** Windows-style caption buttons, 46×40 each. */
 export function CaptionButtons() {
   const [maximized, setMaximized] = useState(false);
 
@@ -26,9 +35,7 @@ export function CaptionButtons() {
         title="Minimize"
         onClick={() => window.api.window.minimize()}
       >
-        <span className="sh-caption__glyph" aria-hidden="true">
-          {"\uE921"}
-        </span>
+        <Glyph d="M0 5.5h10" />
       </button>
       <button
         type="button"
@@ -37,9 +44,7 @@ export function CaptionButtons() {
         title={maximized ? "Restore" : "Maximize"}
         onClick={() => window.api.window.maximize()}
       >
-        <span className="sh-caption__glyph" aria-hidden="true">
-          {maximized ? "\uE923" : "\uE922"}
-        </span>
+        <Glyph d={maximized ? "M.5 2.5h7v7h-7zM2.5 2.5v-2h7v7h-2" : "M.5.5h9v9h-9z"} />
       </button>
       <button
         type="button"
@@ -48,9 +53,7 @@ export function CaptionButtons() {
         title="Close"
         onClick={() => window.api.window.close()}
       >
-        <span className="sh-caption__glyph" aria-hidden="true">
-          {"\uE8BB"}
-        </span>
+        <Glyph d="M.5.5l9 9M9.5.5l-9 9" />
       </button>
     </div>
   );

@@ -1,0 +1,78 @@
+name: Build
+
+# Checks every push to main. A tag like v3.0.0 also publishes a release with the packages.
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, name: windows, args: "" }
+          - { os: macos-latest, name: macos, args: "--target universal-apple-darwin" }
+          # Older version, so the packages also run on older systems
+          - { os: ubuntu-22.04, name: linux, args: "" }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      # Fails early instead of after the build
+      - if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          test "v$(node -p 'require("./package.json").version')" = "$GITHUB_REF_NAME"
+          test -f "docs/releases/$GITHUB_REF_NAME.md"
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.name == 'macos' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: src-tauri }
+      - if: matrix.name == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev xdg-utils
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      # Tauri checks at compile time that the frontend folder exists
+      - run: npm run build
+      - run: npm run test:rust
+      - run: npm run tauri build -- ${{ matrix.args }}
+      - if: matrix.name == 'windows'
+        shell: bash
+        run: cp src-tauri/target/release/SCSConfigStudio.exe "src-tauri/target/release/bundle/nsis/SCS Config Studio_$(node -p 'require("./package.json").version')_x64-portable.exe"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: scs-config-studio-${{ matrix.name }}
+          if-no-files-found: error
+          path: |
+            src-tauri/target/**/release/bundle/nsis/*.exe
+            src-tauri/target/**/release/bundle/dmg/*.dmg
+            src-tauri/target/**/release/bundle/deb/*.deb
+            src-tauri/target/**/release/bundle/appimage/*.AppImage
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { path: packages }
+      - run: find packages -type f -print0 | xargs -0 gh release create "$TAG" --verify-tag --title "SCS Config Studio $TAG" --notes-file "docs/releases/$TAG.md"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}

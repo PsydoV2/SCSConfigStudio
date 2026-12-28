@@ -1,2 +1,5 @@
 /// <reference types="vite/client" />
-/// <reference path="../preload/index.d.ts" />
+
+interface Window {
+  api: import("../shared/types").AppAPI;
+}

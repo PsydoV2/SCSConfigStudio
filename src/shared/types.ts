@@ -135,12 +135,6 @@ export interface IpcSaveConfigResult {
   errorCode?: WriteErrorCode;
 }
 
-export interface IpcDetectPathResult {
-  success: boolean;
-  path?: string;
-  error?: string;
-}
-
 export interface IpcPickPathResult {
   success: boolean;
   path?: string;
@@ -212,14 +206,6 @@ export interface AppSettings {
   zoom: number;
 }
 
-// ─── IPC: system ──────────────────────────────────────────────────────────────
-
-export interface IpcSystemInfo {
-  platform: NodeJS.Platform;
-  arch: string;
-  version: string;
-}
-
 /** Function returned by every `on*` subscription; call it to unsubscribe. */
 export type Unsubscribe = () => void;
 
@@ -234,7 +220,6 @@ export interface AppAPI {
      * Returns `unchanged: true` (no backup) if nothing differs. Keeps newest 24 + oldest backup.
      */
     save: (gameId: GameId, values: ParamValues, options?: WriteOptions) => Promise<IpcSaveConfigResult>;
-    detectPath: (gameId: GameId) => Promise<IpcDetectPathResult>;
     /** Native file dialog; validates the file and stores it as the custom path. */
     pickPath: (gameId: GameId) => Promise<IpcPickPathResult>;
     /** Removes the custom path and returns the resulting (auto-detected) path info. */
@@ -259,11 +244,8 @@ export interface AppAPI {
     onConfigChanged: (cb: (gameId: GameId, mtimeMs: number) => void) => Unsubscribe;
   };
   system: {
-    getInfo: () => Promise<IpcSystemInfo>;
     /** Reveals the file in Explorer/Finder. */
     openPath: (path: string) => Promise<IpcSimpleResult>;
-    /** Only https: and steam: URLs are allowed. */
-    openExternal: (url: string) => Promise<IpcSimpleResult>;
     getAppVersion: () => Promise<string>;
   };
   window: {

@@ -1,0 +1,35 @@
+[package]
+name = "scs-config-studio"
+version = "3.0.0"
+description = "Edits the hidden config.cfg settings of Euro Truck Simulator 2 and American Truck Simulator"
+authors = ["Psydo"]
+license = "MIT"
+edition = "2024"
+
+[lib]
+name = "scs_config_studio_lib"
+crate-type = ["rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sysinfo = { version = "0.37", default-features = false, features = ["system"] }
+tauri = { version = "2", features = ["tray-icon", "image-png"] }
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-single-instance = "2"
+
+[dev-dependencies]
+tempfile = "3"
+
+# Dependencies without debug info: smaller target folder, faster linking
+[profile.dev.package."*"]
+debug = false
+
+[profile.release]
+codegen-units = 1
+lto = true
+strip = true

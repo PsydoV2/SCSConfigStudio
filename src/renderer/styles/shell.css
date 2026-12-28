@@ -101,21 +101,14 @@
   padding-left: var(--s-5);
   background: var(--c-surface);
   border-bottom: 1px solid var(--c-line);
-  -webkit-app-region: drag;
-  app-region: drag;
   min-width: 0;
 }
-.sh-titlebar button,
-.sh-titlebar input,
-.sh-titlebar [role="radiogroup"] {
-  -webkit-app-region: no-drag;
-  app-region: no-drag;
+/* Room for the macOS window buttons */
+.sh-titlebar.is-mac {
+  padding-left: 80px;
 }
 
 .sh-titlebar__brand {
-  /* no-drag so the version tooltip can show */
-  -webkit-app-region: no-drag;
-  app-region: no-drag;
   display: flex;
   align-items: center;
   gap: var(--s-4);
@@ -226,11 +219,6 @@
 .sh-caption__btn--close:active {
   background: #c42b1c;
   color: var(--c-on-danger);
-}
-.sh-caption__glyph {
-  font-family: "Segoe Fluent Icons", "Segoe MDL2 Assets";
-  font-size: 10px;
-  line-height: 1;
 }
 
 /* ─── Section rail ─────────────────────────────────────────────────────────── */

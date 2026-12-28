@@ -215,11 +215,11 @@ Every piece of information appears in exactly one place, and details show on dem
 | Area | Owner | Paths |
 |---|---|---|
 | Foundation | lead | `DESIGN.md`, `styles/tokens.css`, `styles/base.css`, `state/**`, `components/ui/**` |
-| Backend | backend agent | `src/main/**`, `src/preload/**`, `src/shared/types.ts` (IPC types) |
+| Backend | backend agent | `src-tauri/src/**`, `src/renderer/lib/**`, `src/shared/types.ts` (IPC types) |
 | Param data | data agent | `src/constants/parameters.ts`, `src/constants/presets.ts`, `ParameterDef` block in `src/shared/types.ts` |
 | Shell | shell agent | `App.tsx`, `main.tsx`, `index.html`, `components/shell/**`, `styles/shell.css` |
 | Settings rows | settings agent | `components/settings/**`, `styles/settings.css` |
 | Inspector / feedback | inspector agent | `components/inspector/**`, `components/feedback/**`, `styles/inspector.css`, `styles/feedback.css` |
-| Brand | brand agent | `resources/**`, `build/**`, `scripts/**`, `docs/brand/**`, `electron-builder.yml`, `README.md` |
+| Brand | brand agent | `src-tauri/icons/**`, `src-tauri/installer/**`, `scripts/**`, `docs/brand/**`, `README.md` |
 
 Each component area has its own CSS file, imported from its component's entry file. Use BEM-ish class prefixes per area: `sh-` (shell), `st-` (settings), `in-` (inspector), `fb-` (feedback), `ui-` (primitives).

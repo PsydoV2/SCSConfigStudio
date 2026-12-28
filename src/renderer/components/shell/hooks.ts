@@ -40,7 +40,7 @@ export function useAppVersion(): string | null {
 export const ZOOM_MIN = 0.8;
 export const ZOOM_MAX = 2;
 
-/** Live UI zoom factor (owned by main: Ctrl +/-/0, Ctrl + wheel, or `zoom()`). */
+/** Live UI zoom factor (see lib/api.ts: Ctrl +/-/0, Ctrl + wheel, or `zoom()`). */
 export function useZoom(): { factor: number; zoom: (cmd: "in" | "out" | "reset") => void } {
   const [factor, setFactor] = useState(1);
   useEffect(() => {

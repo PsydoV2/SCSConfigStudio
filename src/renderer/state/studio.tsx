@@ -381,7 +381,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
     let disposed = false;
     const unsubs: Array<() => void> = [];
 
-    (async () => {
+    void (async () => {
       try {
         const settings = await api().settings.get();
         if (disposed) return;
@@ -526,7 +526,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
   );
 
   const reload = useCallback(
-    async (_opts?: { quiet?: boolean }) => loadGame(stateRef.current.game),
+    async () => loadGame(stateRef.current.game),
     [loadGame],
   );
 
